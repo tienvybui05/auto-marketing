@@ -1,0 +1,88 @@
+﻿node : node:internal/mo
+dules/cjs/loader:1424
+At line:1 char:1
++ node prisma/seed.cjs 
+2>&1 | Out-File 
+-Encoding UTF8 
+d:\Nerolyn\auto-m ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (node:internal   
+ /modules/cjs/loade    
+r:1424:String) [],     
+RemoteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+  throw err;
+  ^
+
+Error: Cannot find 
+module 'D:\Nerolyn\auto
+-marketing\node_modules
+\.pnpm\bcrypt@5.1.1\nod
+e_modules\bcrypt\lib\bi
+nding\napi-v3\bcrypt_li
+b.node'
+Require stack:
+- D:\Nerolyn\auto-marke
+ting\node_modules\.pnpm
+\bcrypt@5.1.1\node_modu
+les\bcrypt\bcrypt.js
+- D:\Nerolyn\auto-marke
+ting\backend\prisma\see
+d.cjs
+    at Module._resolveF
+ilename (node:internal/
+modules/cjs/loader:1421
+:15)
+    at 
+defaultResolveImpl (nod
+e:internal/modules/cjs/
+loader:1059:19)
+    at 
+resolveForCJSWithHooks 
+(node:internal/modules/
+cjs/loader:1064:22)
+    at Module._load (no
+de:internal/modules/cjs
+/loader:1227:37)
+    at TracingChannel.t
+raceSync (node:diagnost
+ics_channel:328:14)
+    at wrapModuleLoad (
+node:internal/modules/c
+js/loader:245:24)
+    at Module.require (
+node:internal/modules/c
+js/loader:1504:12)
+    at require (node:in
+ternal/modules/helpers:
+152:16)
+    at 
+Object.<anonymous> (D:\
+Nerolyn\auto-marketing\
+node_modules\.pnpm\bcry
+pt@5.1.1\node_modules\b
+crypt\bcrypt.js:6:16)
+    at Module._compile 
+(node:internal/modules/
+cjs/loader:1761:14) {
+  code: 
+'MODULE_NOT_FOUND',
+  requireStack: [
+    'D:\\Nerolyn\\auto-
+marketing\\node_modules
+\\.pnpm\\bcrypt@5.1.1\\
+node_modules\\bcrypt\\b
+crypt.js',
+    'D:\\Nerolyn\\auto-
+marketing\\backend\\pri
+sma\\seed.cjs'
+  ]
+}
+
+Node.js v24.13.0

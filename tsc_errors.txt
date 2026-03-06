@@ -1,0 +1,3 @@
+﻿src/modules/ai/ai.service.ts(91,20): error TS18048: 'response.data' is possibly 'undefined'.
+src/modules/content/content.service.ts(62,17): error TS2322: Type 'string' is not assignable to type 'PostType | undefined'.
+src/modules/content/content.service.ts(64,17): error TS2322: Type 'string' is not assignable to type 'Platform | undefined'.

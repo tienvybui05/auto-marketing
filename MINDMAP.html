@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Marketing Tool — Mindmap</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1117;
+            color: #e0e0e0;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(15, 17, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header h1 {
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-controls button {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: #aaa;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .header-controls button:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        /* Canvas */
+        #canvas {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: grab;
+        }
+
+        #canvas:active { cursor: grabbing; }
+
+        #canvas-inner {
+            position: absolute;
+            transform-origin: 0 0;
+        }
+
+        /* SVG connections */
+        #connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: visible;
+        }
+
+        #connections path {
+            fill: none;
+            stroke-width: 2;
+            opacity: 0.4;
+        }
+
+        /* Node styles */
+        .node {
+            position: absolute;
+            border-radius: 14px;
+            padding: 14px 18px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            user-select: none;
+            max-width: 280px;
+            min-width: 140px;
+        }
+
+        .node:hover {
+            transform: scale(1.04);
+            z-index: 10;
+        }
+
+        .node-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 4px;
+            line-height: 1.3;
+        }
+
+        .node-subtitle {
+            font-size: 11px;
+            opacity: 0.7;
+            line-height: 1.4;
+        }
+
+        .node-icon {
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        /* Root */
+        .node.root {
+            background: linear-gradient(135deg, #1e3a5f, #2d1b69);
+            border: 2px solid rgba(96, 165, 250, 0.4);
+            box-shadow: 0 0 40px rgba(96, 165, 250, 0.15);
+            text-align: center;
+            min-width: 220px;
+        }
+        .node.root .node-title { font-size: 16px; color: #93c5fd; }
+
+        /* Goal nodes */
+        .node.goal-sales {
+            background: linear-gradient(135deg, #1a3320, #0d2818);
+            border: 2px solid rgba(74, 222, 128, 0.35);
+            box-shadow: 0 4px 20px rgba(74, 222, 128, 0.1);
+        }
+        .node.goal-sales .node-title { color: #86efac; }
+
+        .node.goal-brand {
+            background: linear-gradient(135deg, #2d1b4e, #1a1040);
+            border: 2px solid rgba(167, 139, 250, 0.35);
+            box-shadow: 0 4px 20px rgba(167, 139, 250, 0.1);
+        }
+        .node.goal-brand .node-title { color: #c4b5fd; }
+
+        /* Framework nodes */
+        .node.framework {
+            background: linear-gradient(135deg, #1e2a3a, #162030);
+            border: 1.5px solid rgba(96, 165, 250, 0.25);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        }
+        .node.framework .node-title { color: #93c5fd; }
+
+        /* Detail nodes */
+        .node.detail {
+            background: rgba(30, 35, 50, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+        }
+        .node.detail .node-title { color: #d1d5db; font-size: 12px; }
+
+        /* Phase nodes */
+        .node.phase {
+            background: linear-gradient(135deg, #2a1f0a, #1a150a);
+            border: 1.5px solid rgba(251, 191, 36, 0.3);
+            box-shadow: 0 4px 16px rgba(251, 191, 36, 0.08);
+        }
+        .node.phase .node-title { color: #fcd34d; }
+
+        /* P nodes */
+        .node.p-node {
+            background: linear-gradient(135deg, #1a2535, #121a28);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+        .node.p-node .node-title { color: #7dd3fc; font-size: 12px; }
+
+        /* Journey nodes */
+        .node.journey {
+            background: linear-gradient(135deg, #251a35, #1a1228);
+            border: 1px solid rgba(192, 132, 252, 0.2);
+        }
+        .node.journey .node-title { color: #d8b4fe; font-size: 12px; }
+
+        /* Channel nodes */
+        .node.channel {
+            background: linear-gradient(135deg, #0f2318, #0a1a12);
+            border: 1px solid rgba(52, 211, 153, 0.2);
+        }
+        .node.channel .node-title { color: #6ee7b7; font-size: 12px; }
+
+        /* Note panel */
+        .note-panel {
+            position: fixed;
+            right: -420px;
+            top: 52px;
+            bottom: 0;
+            width: 400px;
+            background: rgba(18, 20, 30, 0.97);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid rgba(255,255,255,0.06);
+            z-index: 50;
+            transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .note-panel.open { right: 0; }
+
+        .note-panel-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: #aaa;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .note-panel h2 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            padding-right: 32px;
+        }
+
+        .note-panel .note-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .note-panel .note-content {
+            font-size: 13px;
+            line-height: 1.7;
+            color: #b0b8ca;
+        }
+
+        .note-panel .note-content ul {
+            padding-left: 18px;
+            margin: 8px 0;
+        }
+
+        .note-panel .note-content li {
+            margin-bottom: 6px;
+        }
+
+        .note-panel .note-content strong {
+            color: #e0e7f0;
+        }
+
+        .note-panel .note-content .metric {
+            display: inline-block;
+            background: rgba(96, 165, 250, 0.1);
+            border: 1px solid rgba(96, 165, 250, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #93c5fd;
+            margin: 2px 0;
+        }
+
+        /* Mini-map */
+        .minimap {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            width: 180px;
+            height: 120px;
+            background: rgba(18, 20, 30, 0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px;
+            z-index: 50;
+            overflow: hidden;
+        }
+
+        .minimap-viewport {
+            position: absolute;
+            border: 1.5px solid rgba(96, 165, 250, 0.5);
+            background: rgba(96, 165, 250, 0.05);
+            border-radius: 2px;
+        }
+
+        .minimap-dot {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Zoom indicator */
+        .zoom-indicator {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            display: flex;
+            gap: 4px;
+            z-index: 50;
+        }
+
+        .zoom-indicator button {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(18, 20, 30, 0.9);
+            color: #aaa;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .zoom-indicator button:hover {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+
+        .zoom-level {
+            padding: 0 10px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(18, 20, 30, 0.9);
+            color: #888;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Auto Marketing Tool — Mindmap Chiến Lược</h1>
+        <div class="header-controls">
+            <button onclick="resetView()">⌂ Reset View</button>
+            <button onclick="expandAll()">⊞ Mở tất cả</button>
+            <button onclick="collapseAll()">⊟ Thu gọn</button>
+        </div>
+    </div>
+
+    <div id="canvas">
+        <div id="canvas-inner">
+            <svg id="connections"></svg>
+        </div>
+    </div>
+
+    <div class="note-panel" id="notePanel">
+        <button class="note-panel-close" onclick="closeNote()">×</button>
+        <h2 id="noteTitle"></h2>
+        <span class="note-tag" id="noteTag"></span>
+        <div class="note-content" id="noteContent"></div>
+    </div>
+
+    <div class="zoom-indicator">
+        <button onclick="zoomOut()">−</button>
+        <div class="zoom-level" id="zoomLevel">100%</div>
+        <button onclick="zoomIn()">+</button>
+    </div>
+
+    <script>
+    // ═══════════════════════════════════════════
+    // MINDMAP DATA — Toàn bộ nội dung & notes
+    // ═══════════════════════════════════════════
+    const nodes = [
+        // ROOT
+        {
+            id: 'root', x: 960, y: 450, type: 'root',
+            icon: '🚀', title: 'AUTO MARKETING TOOL',
+            subtitle: 'Nền tảng SaaS tự động hóa marketing bằng AI',
+            note: {
+                tag: 'Tổng quan', tagColor: '#93c5fd',
+                content: `
+                    <strong>Mục đích:</strong> Giúp doanh nghiệp nhỏ & vừa tự động hóa toàn bộ quy trình marketing — từ chiến lược đến thực thi.<br><br>
+                    <strong>Cách hoạt động:</strong>
+                    <ul>
+                        <li>DN nhập keyword + thông tin doanh nghiệp (7P)</li>
+                        <li>AI phân tích thị trường, đối thủ</li>
+                        <li>AI tạo pipeline nội dung theo Customer Decision Journey</li>
+                        <li>AI tạo content (text + ảnh + video)</li>
+                        <li>Tự động đăng bài lên MXH theo lịch</li>
+                        <li>Đo lường, tối ưu liên tục</li>
+                    </ul>
+                    <br><strong>Giá trị cốt lõi:</strong> Mọi tính năng đều phải phục vụ 1 trong 2 mục tiêu: <strong>Tăng Doanh Số</strong> hoặc <strong>Tăng Nhận Diện Thương Hiệu</strong>.
+                `
+            }
+        },
+
+        // ── 2 TRỤ CỘT MARKETING ──
+        {
+            id: 'goal-sales', x: 520, y: 280, type: 'goal-sales',
+            icon: '💰', title: 'TĂNG DOANH SỐ',
+            subtitle: 'Conversion, traffic, lead, đơn hàng',
+            parent: 'root', lineColor: '#4ade80',
+            note: {
+                tag: 'Mục tiêu #1', tagColor: '#86efac',
+                content: `
+                    <strong>Hệ thống hỗ trợ tăng doanh số bằng cách:</strong>
+                    <ul>
+                        <li>AI tạo content CTA mạnh (Call-to-Action)</li>
+                        <li>Đăng bài đúng "golden hour" — giờ cao điểm tương tác</li>
+                        <li>Pipeline bao gồm bài nurture từ awareness → purchase</li>
+                        <li>A/B test tự động → chọn version chuyển đổi tốt hơn</li>
+                    </ul>
+                    <br><strong>Đo lường:</strong>
+                    <ul>
+                        <li><span class="metric">CTR ≥ 2%</span> Click-through rate</li>
+                        <li><span class="metric">Tăng 30%</span> Engagement so với giờ random</li>
+                        <li><span class="metric">100%</span> Pipeline có đủ funnel stages</li>
+                        <li><span class="metric">Tăng 15%</span> Conversion từ A/B test</li>
+                    </ul>
+                `
+            }
+        },
+        {
+            id: 'goal-brand', x: 520, y: 620, type: 'goal-brand',
+            icon: '🏷️', title: 'TĂNG NHẬN DIỆN THƯƠNG HIỆU',
+            subtitle: 'Reach, recall, trust, brand voice',
+            parent: 'root', lineColor: '#a78bfa',
+            note: {
+                tag: 'Mục tiêu #2', tagColor: '#c4b5fd',
+                content: `
+                    <strong>Hệ thống hỗ trợ nhận diện TH bằng cách:</strong>
+                    <ul>
+                        <li>Duy trì tần suất đăng đều — không bị "chết sóng"</li>
+                        <li>Content đúng brand voice nhất quán</li>
+                        <li>Tạo viral/shareable content tự động</li>
+                        <li>Mở rộng reach liên tục qua đa kênh</li>
+                    </ul>
+                    <br><strong>Đo lường:</strong>
+                    <ul>
+                        <li><span class="metric">≥ 90%</span> Ngày có bài đăng trong tháng</li>
+                        <li><span class="metric">≥ 85%</span> Brand consistency score</li>
+                        <li><span class="metric">Tăng 20%</span> Share/save rate sau 3 tháng</li>
+                        <li><span class="metric">+10%/tháng</span> Follower growth rate</li>
+                    </ul>
+                `
+            }
+        },
+
+        // ── FRAMEWORK: MARKETING MIX 7P ──
+        {
+            id: 'framework-7p', x: 160, y: 180, type: 'framework',
+            icon: '🔷', title: 'Marketing Mix 7P',
+            subtitle: 'Góc nhìn NỘI BỘ doanh nghiệp',
+            parent: 'goal-sales', lineColor: '#60a5fa',
+            note: {
+                tag: 'Framework', tagColor: '#60a5fa',
+                content: `
+                    Khi DN sử dụng hệ thống, AI phải <strong>hiểu và phân tích được 7P</strong> để tạo nội dung phù hợp.
+                    <br><br>
+                    Hệ thống yêu cầu DN nhập thông tin 7P khi setup Brand Kit → AI sử dụng làm context để tạo mọi nội dung.
+                    <br><br>
+                    <strong>4P cơ bản:</strong> Product, Price, Place, Promotion<br>
+                    <strong>3P mở rộng:</strong> People, Process, Physical Evidence
+                `
+            }
+        },
+        {
+            id: 'p-product', x: -110, y: 40, type: 'p-node',
+            icon: '📦', title: 'Product (Sản phẩm)',
+            subtitle: 'USP, highlight điểm mạnh',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `AI phân tích USP (Unique Selling Point), tạo content highlight điểm mạnh sản phẩm.<br><br>
+                <strong>Content types:</strong> So sánh sản phẩm, feature highlight, unboxing, demo`
+            }
+        },
+        {
+            id: 'p-price', x: -110, y: 120, type: 'p-node',
+            icon: '💲', title: 'Price (Giá cả)',
+            subtitle: 'Khuyến mãi, giá trị nhận được',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `AI tạo content khuyến mãi, so sánh giá, giá trị nhận được.<br><br>
+                <strong>Content types:</strong> Flash sale, combo deals, "giá trị vs chi phí", countdown sale`
+            }
+        },
+        {
+            id: 'p-place', x: -110, y: 200, type: 'p-node',
+            icon: '📍', title: 'Place (Kênh phân phối)',
+            subtitle: 'Đăng đa kênh MXH',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `Hệ thống đăng đa kênh phù hợp từng loại KH.<br><br>
+                <strong>Kênh:</strong> Facebook, Instagram, TikTok, Zalo OA, LinkedIn, YouTube, Twitter/X`
+            }
+        },
+        {
+            id: 'p-promotion', x: -110, y: 280, type: 'p-node',
+            icon: '📣', title: 'Promotion ⭐',
+            subtitle: 'HỆ THỐNG TẬP TRUNG MẠNH NHẤT',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P — CORE', tagColor: '#f59e0b',
+                content: `<strong>Đây là P mà hệ thống tập trung MẠNH NHẤT.</strong><br><br>
+                Bao gồm:<ul>
+                    <li><strong>Quảng cáo:</strong> AI tạo ad copy, visual</li>
+                    <li><strong>Truyền miệng:</strong> Content UGC, referral</li>
+                    <li><strong>Chia sẻ:</strong> Shareable content, viral hooks</li>
+                    <li><strong>Viral:</strong> Trend-riding, controversy (có kiểm soát)</li>
+                </ul>`
+            }
+        },
+        {
+            id: 'p-people', x: -110, y: 360, type: 'p-node',
+            icon: '👥', title: 'People (Con người)',
+            subtitle: 'Team story, founder story',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `Content giới thiệu team, founder story, behind-the-scenes.<br><br>
+                <strong>Content types:</strong> "Gặp gỡ team", "1 ngày của CEO", employee spotlight`
+            }
+        },
+        {
+            id: 'p-process', x: -110, y: 430, type: 'p-node',
+            icon: '⚙️', title: 'Process (Quy trình)',
+            subtitle: 'Unboxing, BTS',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `Content "unboxing", "1 ngày làm việc", quy trình sản xuất.<br><br>
+                <strong>Content types:</strong> How it's made, BTS, packaging process, delivery journey`
+            }
+        },
+        {
+            id: 'p-evidence', x: -110, y: 500, type: 'p-node',
+            icon: '📋', title: 'Physical Evidence',
+            subtitle: 'Review, testimonial, case study',
+            parent: 'framework-7p', lineColor: '#38bdf8',
+            note: {
+                tag: '7P', tagColor: '#38bdf8',
+                content: `Content review, testimonial, case study, UGC.<br><br>
+                <strong>Content types:</strong> Customer story, before/after, số liệu thực, awards`
+            }
+        },
+
+        // ── FRAMEWORK: CUSTOMER DECISION JOURNEY ──
+        {
+            id: 'framework-cdj', x: 160, y: 620, type: 'framework',
+            icon: '🔶', title: 'Customer Decision Journey',
+            subtitle: 'Góc nhìn KHÁCH HÀNG',
+            parent: 'goal-brand', lineColor: '#a78bfa',
+            note: {
+                tag: 'Framework', tagColor: '#a78bfa',
+                content: `
+                    Content trong pipeline phải <strong>bao phủ toàn bộ hành trình ra quyết định mua</strong> của khách hàng.<br><br>
+                    6 giai đoạn: Nhận biết → Tìm hiểu → Đánh giá → Mua hàng → Trung thành → Ủng hộ<br><br>
+                    <strong>Key insight:</strong> Pipeline tốt = đủ bài cho MỌI giai đoạn, không chỉ bài bán hàng.
+                `
+            }
+        },
+        {
+            id: 'j-awareness', x: -130, y: 560, type: 'journey',
+            icon: '👁️', title: '1. Nhận biết (Awareness)',
+            subtitle: 'Viral, storytelling, trend',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Nhận diện thương hiệu<br><br>
+                <strong>Loại content AI tạo:</strong> Viral content, storytelling, trend-riding, quảng cáo reach`
+            }
+        },
+        {
+            id: 'j-research', x: -130, y: 630, type: 'journey',
+            icon: '🔍', title: '2. Tìm hiểu (Research)',
+            subtitle: 'Education, blog, FAQ',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Nhận diện thương hiệu<br><br>
+                <strong>Loại content AI tạo:</strong> Education content, blog, infographic, "bạn có biết?", FAQ`
+            }
+        },
+        {
+            id: 'j-evaluate', x: -130, y: 700, type: 'journey',
+            icon: '⚖️', title: '3. Đánh giá (Evaluate)',
+            subtitle: 'So sánh, review, testimonial',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Cả 2 (Doanh số + Nhận diện)<br><br>
+                <strong>Loại content AI tạo:</strong> So sánh, review, testimonial, case study, USP highlight`
+            }
+        },
+        {
+            id: 'j-purchase', x: -130, y: 770, type: 'journey',
+            icon: '🛒', title: '4. Mua hàng (Purchase)',
+            subtitle: 'CTA, sale, flash deal',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Doanh số<br><br>
+                <strong>Loại content AI tạo:</strong> CTA mạnh, khuyến mãi, flash sale, landing page, "mua ngay"`
+            }
+        },
+        {
+            id: 'j-loyalty', x: -130, y: 840, type: 'journey',
+            icon: '❤️', title: '5. Trung thành (Loyalty)',
+            subtitle: 'Chăm sóc, tips, cross-sell',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Doanh số (repeat purchase)<br><br>
+                <strong>Loại content AI tạo:</strong> Chăm sóc sau mua, tips sử dụng, loyalty program, cross-sell`
+            }
+        },
+        {
+            id: 'j-advocate', x: -130, y: 910, type: 'journey',
+            icon: '📢', title: '6. Ủng hộ (Advocate)',
+            subtitle: 'UGC, referral, share',
+            parent: 'framework-cdj', lineColor: '#c084fc',
+            note: {
+                tag: 'Customer Journey', tagColor: '#c084fc',
+                content: `<strong>Phục vụ:</strong> Nhận diện thương hiệu<br><br>
+                <strong>Loại content AI tạo:</strong> UGC, referral campaign, "share để nhận", ambassador content`
+            }
+        },
+
+        // ── HỆ THỐNG (bên phải) ──
+        {
+            id: 'system-analysis', x: 1380, y: 200, type: 'detail',
+            icon: '🔬', title: 'Phân tích Đối thủ & Thị trường',
+            subtitle: 'AI social listening, competitor analysis',
+            parent: 'root', lineColor: '#60a5fa',
+            note: {
+                tag: 'Tính năng', tagColor: '#60a5fa',
+                content: `<strong>Trung mô — Phân tích chiến lược:</strong>
+                <ul>
+                    <li>Phân tích xu hướng keyword (Google Trends)</li>
+                    <li>Phân tích đối thủ (top 5 bài viral cùng keyword)</li>
+                    <li>Xác định target audience</li>
+                    <li>Đề xuất tone of voice phù hợp</li>
+                    <li>Gợi ý loại nội dung phù hợp</li>
+                </ul>`
+            }
+        },
+        {
+            id: 'system-pipeline', x: 1380, y: 340, type: 'detail',
+            icon: '📋', title: 'Pipeline Nội Dung',
+            subtitle: 'Chiến lược nội dung theo funnel',
+            parent: 'root', lineColor: '#60a5fa',
+            note: {
+                tag: 'Tính năng', tagColor: '#60a5fa',
+                content: `<strong>Pipeline = chuỗi chiến lược nội dung</strong><br><br>
+                Bao gồm bài cho MỌI giai đoạn Customer Journey:<br>
+                • Bài awareness (viral, storytelling)<br>
+                • Bài education (blog, FAQ)<br>
+                • Bài conversion (CTA, sale)<br>
+                • Bài loyalty (chăm sóc, tips)<br>
+                • Bài advocacy (UGC, share)
+                <br><br>User có thể sửa, thêm, xóa, kéo thả bài trong pipeline.`
+            }
+        },
+        {
+            id: 'system-content', x: 1380, y: 480, type: 'detail',
+            icon: '✨', title: 'AI Tạo Nội Dung',
+            subtitle: 'Text, ảnh, video, carousel',
+            parent: 'root', lineColor: '#60a5fa',
+            note: {
+                tag: 'Tính năng', tagColor: '#60a5fa',
+                content: `<strong>AI tạo đa dạng nội dung:</strong>
+                <ul>
+                    <li><strong>Text:</strong> Caption, bài blog (GPT-4o / Gemini)</li>
+                    <li><strong>Hình ảnh:</strong> Poster, banner (DALL-E 3 / Flux)</li>
+                    <li><strong>Video:</strong> Clip 15-60s (Runway / Kling)</li>
+                    <li><strong>Carousel:</strong> Multi-slide (AI + Template)</li>
+                    <li><strong>Voice:</strong> Voiceover (ElevenLabs / Zalo AI)</li>
+                </ul>`
+            }
+        },
+        {
+            id: 'system-posting', x: 1380, y: 600, type: 'detail',
+            icon: '📡', title: 'Tự Động Đăng Bài',
+            subtitle: 'Schedule, auto-post, retry',
+            parent: 'root', lineColor: '#60a5fa',
+            note: {
+                tag: 'Tính năng', tagColor: '#60a5fa',
+                content: `<strong>Quy trình:</strong> Content → Approve → Schedule → Auto-post<br><br>
+                • Calendar view (drag & drop)<br>
+                • AI đề xuất "golden hour"<br>
+                • Retry nếu lỗi, notification<br>
+                • Log kết quả đăng bài<br>
+                <br><span class="metric">Mục tiêu: ≥ 95% tỷ lệ đăng thành công</span>`
+            }
+        },
+        {
+            id: 'system-analytics', x: 1380, y: 720, type: 'detail',
+            icon: '📊', title: 'Analytics & Tối Ưu',
+            subtitle: 'Đo lường → AI đề xuất cải thiện',
+            parent: 'root', lineColor: '#60a5fa',
+            note: {
+                tag: 'Tính năng', tagColor: '#60a5fa',
+                content: `<strong>Dashboard chia 2 trụ cột:</strong><br><br>
+                <strong>📈 Metrics Doanh Số:</strong> CTR, leads, conversion<br>
+                <strong>🏷️ Metrics Nhận Diện:</strong> Reach, follower, share<br><br>
+                <strong>AI Insights:</strong> Phân tích data → đề xuất content nào nên làm nhiều, content nào cần cải thiện.`
+            }
+        },
+
+        // ── CHANNELS ──
+        {
+            id: 'channels', x: 1700, y: 480, type: 'channel',
+            icon: '📱', title: 'Kênh MXH',
+            subtitle: 'Đa nền tảng',
+            parent: 'system-posting', lineColor: '#34d399',
+            note: {
+                tag: 'Kênh', tagColor: '#34d399',
+                content: `Facebook Page, Instagram Business, TikTok, Zalo OA, LinkedIn, YouTube, Twitter/X<br><br>
+                <strong>Phase 1:</strong> Facebook<br>
+                <strong>Phase 2:</strong> + Instagram, TikTok, Zalo<br>
+                <strong>Phase 3:</strong> + LinkedIn, YouTube, Twitter`
+            }
+        },
+
+        // ── TRUYỀN THÔNG CHI TIẾT ──
+        {
+            id: 'comm-ads', x: 1700, y: 170, type: 'channel',
+            icon: '📺', title: 'Quảng cáo',
+            subtitle: 'Paid ads content',
+            parent: 'system-content', lineColor: '#34d399',
+            note: { tag: 'Truyền thông', tagColor: '#34d399', content: `AI tạo ad copy, visual cho quảng cáo trả phí. Tối ưu cho CTR và conversion.` }
+        },
+        {
+            id: 'comm-viral', x: 1700, y: 240, type: 'channel',
+            icon: '🔥', title: 'Viral / Trend',
+            subtitle: 'Nội dung lan truyền',
+            parent: 'system-content', lineColor: '#34d399',
+            note: { tag: 'Truyền thông', tagColor: '#34d399', content: `AI bắt trend, tạo content có khả năng viral. Trend-riding, controversy có kiểm soát, hook mạnh.` }
+        },
+        {
+            id: 'comm-wom', x: 1700, y: 310, type: 'channel',
+            icon: '🗣️', title: 'Truyền miệng / UGC',
+            subtitle: 'User-generated content',
+            parent: 'system-content', lineColor: '#34d399',
+            note: { tag: 'Truyền thông', tagColor: '#34d399', content: `Khuyến khích KH tạo content: review, chia sẻ trải nghiệm, referral program.` }
+        },
+        {
+            id: 'comm-share', x: 1700, y: 380, type: 'channel',
+            icon: '🔗', title: 'Chia sẻ / Share',
+            subtitle: 'Shareable content',
+            parent: 'system-content', lineColor: '#34d399',
+            note: { tag: 'Truyền thông', tagColor: '#34d399', content: `Content được thiết kế để chia sẻ: infographic, tips hữu ích, meme, quote.` }
+        },
+
+        // ── PHASES ──
+        {
+            id: 'phase1', x: 780, y: 850, type: 'phase',
+            icon: '⭐', title: 'Phase 1 — MVP (2-3 tháng)',
+            subtitle: '1 DN chạy 1 chiến dịch trên Facebook',
+            parent: 'root', lineColor: '#fbbf24',
+            note: {
+                tag: 'Roadmap', tagColor: '#fbbf24',
+                content: `<strong>Đầu ra:</strong> 1 DN pilot chạy được pipeline 20 bài → AI tạo content → tự đăng Facebook<br><br>
+                <strong>Deliverables:</strong>
+                <ul>
+                    <li>Auth + Multi-tenant + 3 roles</li>
+                    <li>Brand Kit setup (7P input)</li>
+                    <li>Keyword → Pipeline theo funnel</li>
+                    <li>AI tạo text + ảnh</li>
+                    <li>Auto-post Facebook</li>
+                    <li>Dashboard + metrics cơ bản</li>
+                </ul>`
+            }
+        },
+        {
+            id: 'phase2', x: 1080, y: 850, type: 'phase',
+            icon: '🌱', title: 'Phase 2 — Growth (2-3 tháng)',
+            subtitle: 'Multi-platform + video + phân tích đối thủ',
+            parent: 'root', lineColor: '#fbbf24',
+            note: {
+                tag: 'Roadmap', tagColor: '#fbbf24',
+                content: `<strong>Đầu ra:</strong> 5 DN dùng, đăng ≥ 2 platform, có video<br><br>
+                <strong>Deliverables:</strong>
+                <ul>
+                    <li>+ Instagram, TikTok, Zalo OA</li>
+                    <li>AI tạo video ngắn</li>
+                    <li>Pipeline phân loại theo mục tiêu MKT</li>
+                    <li>Phân tích đối thủ cơ bản</li>
+                    <li>Analytics theo 2 trụ cột</li>
+                </ul>`
+            }
+        },
+        {
+            id: 'phase3', x: 1380, y: 850, type: 'phase',
+            icon: '🚀', title: 'Phase 3 — Scale (3-4 tháng)',
+            subtitle: 'AI Marketing Strategist',
+            parent: 'root', lineColor: '#fbbf24',
+            note: {
+                tag: 'Roadmap', tagColor: '#fbbf24',
+                content: `<strong>Đầu ra:</strong> Enterprise-ready, AI advisor<br><br>
+                <strong>Deliverables:</strong>
+                <ul>
+                    <li>+ LinkedIn, YouTube, Twitter</li>
+                    <li>AI phân tích thị trường</li>
+                    <li>A/B Testing tự động</li>
+                    <li>AI advisors theo 7P</li>
+                    <li>Competitor monitoring</li>
+                    <li>White-label / API</li>
+                </ul>`
+            }
+        }
+    ];
+
+    // ═══════════════════════════════════════════
+    // RENDERING
+    // ═══════════════════════════════════════════
+    const canvasInner = document.getElementById('canvas-inner');
+    const canvas = document.getElementById('canvas');
+    const svg = document.getElementById('connections');
+    
+    let panX = 0, panY = 0, scale = 0.85;
+    let isPanning = false, startX, startY;
+
+    // Create nodes
+    nodes.forEach(n => {
+        const el = document.createElement('div');
+        el.className = `node ${n.type}`;
+        el.id = `node-${n.id}`;
+        el.style.left = n.x + 'px';
+        el.style.top = n.y + 'px';
+        el.innerHTML = `
+            <div class="node-icon">${n.icon}</div>
+            <div class="node-title">${n.title}</div>
+            ${n.subtitle ? `<div class="node-subtitle">${n.subtitle}</div>` : ''}
+        `;
+        el.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openNote(n);
+        });
+        canvasInner.appendChild(el);
+    });
+
+    // Draw connections
+    function drawConnections() {
+        svg.innerHTML = '';
+        svg.setAttribute('viewBox', '-500 -100 3000 1200');
+        svg.style.width = '3000px';
+        svg.style.height = '1200px';
+        svg.style.left = '-500px';
+        svg.style.top = '-100px';
+
+        nodes.forEach(n => {
+            if (!n.parent) return;
+            const parentNode = nodes.find(p => p.id === n.parent);
+            if (!parentNode) return;
+
+            const fromEl = document.getElementById(`node-${parentNode.id}`);
+            const toEl = document.getElementById(`node-${n.id}`);
+            if (!fromEl || !toEl) return;
+
+            const fx = parentNode.x + fromEl.offsetWidth / 2;
+            const fy = parentNode.y + fromEl.offsetHeight / 2;
+            const tx = n.x + toEl.offsetWidth / 2;
+            const ty = n.y + toEl.offsetHeight / 2;
+
+            const mx = (fx + tx) / 2;
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            
+            // Cubic bezier
+            const dx = Math.abs(tx - fx);
+            const cpOffset = Math.min(dx * 0.5, 120);
+
+            if (Math.abs(fx - tx) > Math.abs(fy - ty)) {
+                // Horizontal-ish
+                const cpx1 = fx + (tx > fx ? cpOffset : -cpOffset);
+                const cpx2 = tx + (tx > fx ? -cpOffset : cpOffset);
+                path.setAttribute('d', `M${fx + 500},${fy + 100} C${cpx1 + 500},${fy + 100} ${cpx2 + 500},${ty + 100} ${tx + 500},${ty + 100}`);
+            } else {
+                // Vertical-ish
+                const cpOffset2 = Math.min(Math.abs(ty - fy) * 0.4, 80);
+                path.setAttribute('d', `M${fx + 500},${fy + 100} C${fx + 500},${fy + cpOffset2 + 100} ${tx + 500},${ty - cpOffset2 + 100} ${tx + 500},${ty + 100}`);
+            }
+
+            path.setAttribute('stroke', n.lineColor || '#555');
+            svg.appendChild(path);
+        });
+    }
+
+    setTimeout(drawConnections, 50);
+
+    // ═══════════════════════════════════════════
+    // PAN & ZOOM
+    // ═══════════════════════════════════════════
+    function updateTransform() {
+        canvasInner.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+        document.getElementById('zoomLevel').textContent = Math.round(scale * 100) + '%';
+    }
+
+    // Initial position — center the root node
+    panX = window.innerWidth / 2 - 960 * scale;
+    panY = window.innerHeight / 2 - 450 * scale;
+    updateTransform();
+
+    canvas.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.node')) return;
+        isPanning = true;
+        startX = e.clientX - panX;
+        startY = e.clientY - panY;
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+        if (!isPanning) return;
+        panX = e.clientX - startX;
+        panY = e.clientY - startY;
+        updateTransform();
+    });
+
+    canvas.addEventListener('mouseup', () => isPanning = false);
+    canvas.addEventListener('mouseleave', () => isPanning = false);
+
+    canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.08 : 0.08;
+        const newScale = Math.max(0.3, Math.min(2, scale + delta));
+        
+        // Zoom toward mouse
+        const rect = canvas.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        panX = mouseX - (mouseX - panX) * (newScale / scale);
+        panY = mouseY - (mouseY - panY) * (newScale / scale);
+        
+        scale = newScale;
+        updateTransform();
+    }, { passive: false });
+
+    function zoomIn() { scale = Math.min(2, scale + 0.15); updateTransform(); }
+    function zoomOut() { scale = Math.max(0.3, scale - 0.15); updateTransform(); }
+    function resetView() {
+        scale = 0.85;
+        panX = window.innerWidth / 2 - 960 * scale;
+        panY = window.innerHeight / 2 - 450 * scale;
+        updateTransform();
+    }
+
+    // ═══════════════════════════════════════════
+    // NOTE PANEL
+    // ═══════════════════════════════════════════
+    function openNote(n) {
+        if (!n.note) return;
+        const panel = document.getElementById('notePanel');
+        document.getElementById('noteTitle').textContent = n.icon + ' ' + n.title;
+        const tag = document.getElementById('noteTag');
+        tag.textContent = n.note.tag;
+        tag.style.background = n.note.tagColor + '20';
+        tag.style.color = n.note.tagColor;
+        tag.style.border = `1px solid ${n.note.tagColor}40`;
+        document.getElementById('noteContent').innerHTML = n.note.content;
+        panel.classList.add('open');
+    }
+
+    function closeNote() {
+        document.getElementById('notePanel').classList.remove('open');
+    }
+
+    canvas.addEventListener('click', (e) => {
+        if (!e.target.closest('.node') && !e.target.closest('.note-panel')) {
+            closeNote();
+        }
+    });
+
+    // ═══════════════════════════════════════════
+    // EXPAND / COLLAPSE (toggle visibility)
+    // ═══════════════════════════════════════════
+    let hiddenNodes = new Set();
+
+    function collapseAll() {
+        nodes.forEach(n => {
+            if (n.id !== 'root' && n.id !== 'goal-sales' && n.id !== 'goal-brand') {
+                hiddenNodes.add(n.id);
+                const el = document.getElementById(`node-${n.id}`);
+                if (el) el.style.display = 'none';
+            }
+        });
+        drawConnections();
+    }
+
+    function expandAll() {
+        hiddenNodes.clear();
+        nodes.forEach(n => {
+            const el = document.getElementById(`node-${n.id}`);
+            if (el) el.style.display = '';
+        });
+        drawConnections();
+    }
+    </script>
+</body>
+</html>

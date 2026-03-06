@@ -1,0 +1,93 @@
+﻿≡ƒî▒ Seeding database...
+node : Γ¥î Seed 
+failed: PrismaClientIni
+tializationError: 
+At line:1 char:1
++ node prisma/seed.cjs 
+2>&1 | Out-File 
+-Encoding UTF8 
+d:\Nerolyn\auto-m ...
++ ~~~~~~~~~~~~~~~~~~~~~
+~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (Γ¥î Seed fail   
+ ed...lizationError    
+: :String) [], Rem    
+oteException
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 
+Invalid `prisma.tenant.
+upsert()` invocation in
+D:\Nerolyn\auto-marketi
+ng\backend\prisma\seed.
+cjs:9:40
+
+  6 async function 
+main() {
+  7     
+console.log('≡ƒî▒ 
+Seeding database...');
+  8 
+ΓåÆ 9     const tenant 
+= await 
+prisma.tenant.upsert(
+error: Environment 
+variable not found: 
+DATABASE_URL.
+  -->  schema.prisma:7
+   | 
+ 6 |   provider = 
+"postgresql"
+ 7 |   url      = 
+env("DATABASE_URL")
+   | 
+
+Validation Error 
+Count: 1
+    at 
+ei.handleRequestError (
+D:\Nerolyn\auto-marketi
+ng\node_modules\.pnpm\@
+prisma+client@6.19.2_pr
+ism_6b2b1af085fe6797f5a
+5ea830937a8e3\node_modu
+les\@prisma\client\runt
+ime\library.js:121:7568
+)
+    at ei.handleAndLogR
+equestError (D:\Nerolyn
+\auto-marketing\node_mo
+dules\.pnpm\@prisma+cli
+ent@6.19.2_prism_6b2b1a
+f085fe6797f5a5ea830937a
+8e3\node_modules\@prism
+a\client\runtime\librar
+y.js:121:6593)
+    at ei.request (D:\N
+erolyn\auto-marketing\n
+ode_modules\.pnpm\@pris
+ma+client@6.19.2_prism_
+6b2b1af085fe6797f5a5ea8
+30937a8e3\node_modules\
+@prisma\client\runtime\
+library.js:121:6300)
+    at async a (D:\Nero
+lyn\auto-marketing\node
+_modules\.pnpm\@prisma+
+client@6.19.2_prism_6b2
+b1af085fe6797f5a5ea8309
+37a8e3\node_modules\@pr
+isma\client\runtime\lib
+rary.js:130:9551)
+    at async main (D:\N
+erolyn\auto-marketing\b
+ackend\prisma\seed.cjs:
+9:20) {
+  clientVersion: 
+'6.19.2',
+  errorCode: undefined,
+  retryable: undefined
+}
